@@ -7,3 +7,8 @@ vendor/
 node_modules/
 *.log
 config/db.php
+
+# Local backup files
+*-backup.php
+*-before-*.php
+*-backup.html
