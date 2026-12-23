@@ -147,6 +147,7 @@ header a {
     text-decoration: none;
     margin-left: 18px;
 }
+.page-heading h1 { margin: 0; }
 main {
     max-width: 1200px;
     margin: 30px auto;
@@ -212,8 +213,191 @@ th { background: #f8fafc; }
     margin-bottom: 18px;
 }
 @media(max-width:600px) {
-    main { padding: 0 12px; }
-    .panel { padding: 18px; }
+    body { width: 100%; max-width: 100%; overflow-x: hidden; }
+    header { display: none; }
+    main { width: 100%; max-width: 100%; margin: 14px auto 24px; padding: 0 12px; }
+    .panel {
+        padding: 16px;
+        border: 1px solid #e7ebf0;
+        border-radius: 14px;
+        box-shadow: 0 3px 12px #2034480d;
+    }
+    main > .panel:first-of-type { margin-bottom: 14px; }
+    .page-heading { gap: 0; }
+    .page-heading h1 {
+        margin: 0;
+        color: #1d2b3c;
+        font-size: 22px;
+        line-height: 1.2;
+        letter-spacing: -.3px;
+    }
+    .page-heading + p {
+        margin: 6px 0 18px;
+        color: #7c8797;
+        font-size: 12px;
+        line-height: 1.45;
+    }
+    main > .panel h2 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 15px;
+        color: #253047;
+        font-size: 16px;
+        line-height: 1.25;
+    }
+    main > .panel h2::before {
+        content: "";
+        width: 3px;
+        height: 18px;
+        border-radius: 3px;
+        background: #087b65;
+    }
+    main > .panel form:not(.mobile-staff-actions form) { margin-top: 0; }
+    .form-grid { grid-template-columns: 1fr; gap: 13px; }
+    .form-grid > div { min-width: 0; }
+    label {
+        margin-bottom: 6px;
+        color: #3b4658;
+        font-size: 12px;
+    }
+    input, select {
+        min-height: 43px;
+        padding: 10px 12px;
+        border: 1px solid #d7dee8;
+        border-radius: 9px;
+        background: #fff;
+        color: #253047;
+        font-size: 14px;
+        transition: border-color .18s ease, box-shadow .18s ease;
+    }
+    input:focus, select:focus {
+        border-color: #087b65;
+        outline: 0;
+        box-shadow: 0 0 0 3px #087b651a;
+    }
+    main > .panel form p {
+        margin: 16px 0 0;
+    }
+    main > .panel form p button {
+        width: 100%;
+        min-height: 44px;
+        border-radius: 9px;
+        background: #087b65;
+        box-shadow: 0 3px 8px #087b6526;
+        transition: background-color .18s ease, transform .18s ease, box-shadow .18s ease;
+    }
+    main > .panel form p button:hover { background: #06634f; }
+    main > .panel form p button:active { transform: translateY(1px); box-shadow: 0 1px 4px #087b6526; }
+    .staff-management-panel { display: none; }
+    .mobile-staff-section { display: block !important; }
+    .desktop-staff-table { display: none; }
+    .mobile-staff-list { display: grid; gap: 9px; }
+    .mobile-staff-row {
+        display: grid;
+        grid-template-columns: 46px minmax(0, 1fr) auto 18px;
+        align-items: center;
+        gap: 9px;
+        width: 100%;
+        min-height: 68px;
+        padding: 9px 8px 9px 10px;
+        border: 1px solid #e7ebf0;
+        border-radius: 11px;
+        background: #fff;
+        box-shadow: 0 2px 8px #2530470a;
+        cursor: pointer;
+    }
+    .mobile-staff-row:focus { outline: 2px solid #087b65; outline-offset: 2px; }
+    .mobile-staff-avatar {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        place-items: center;
+        border-radius: 50%;
+        background: #e6f4f1;
+        color: #087b65;
+        font-size: 14px;
+        font-weight: 700;
+    }
+    .mobile-staff-main { min-width: 0; }
+    .mobile-staff-name { overflow: hidden; color: #253047; font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .mobile-staff-role { margin-top: 4px; color: #687386; font-size: 11px; }
+    .mobile-staff-status {
+        justify-self: end;
+        padding: 5px 7px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 700;
+    }
+    .mobile-staff-status.active { background: #dcfce7; color: #166534; }
+    .mobile-staff-status.inactive { background: #fee2e2; color: #991b1b; }
+    .mobile-staff-arrow { color: #96a0ae; font-size: 24px; line-height: 1; text-align: right; }
+    .mobile-empty { padding: 25px 10px; color: #64748b; text-align: center; }
+
+    .mobile-staff-detail {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        overflow-y: auto;
+        background: #f1f5f9;
+    }
+    .mobile-staff-detail.open { display: block; }
+    .mobile-staff-detail-header {
+        display: flex;
+        min-height: 58px;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border-bottom: 1px solid #e3e8ef;
+        background: #fff;
+    }
+    .mobile-staff-detail-back {
+        display: grid;
+        width: 36px;
+        height: 36px;
+        flex: 0 0 36px;
+        place-items: center;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #fff;
+        color: #087b65;
+        font-size: 20px;
+        cursor: pointer;
+    }
+    .mobile-staff-detail-header h2 { margin: 0; font-size: 17px; }
+    .mobile-staff-detail-content { padding: 14px 12px 28px; }
+    .mobile-staff-detail-card {
+        border: 1px solid #e7ebf0;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 2px 8px #2530470a;
+    }
+    .mobile-staff-profile {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px;
+        border-bottom: 1px solid #edf0f4;
+    }
+    .mobile-staff-profile .mobile-staff-avatar { width: 52px; height: 52px; font-size: 17px; }
+    .mobile-staff-profile-name { font-size: 15px; font-weight: 700; }
+    .mobile-staff-profile-role { margin-top: 4px; color: #687386; font-size: 11px; }
+    .mobile-staff-fields { padding: 4px 14px 14px; }
+    .mobile-staff-field { padding: 10px 0; border-bottom: 1px solid #edf0f4; }
+    .mobile-staff-field:last-child { border-bottom: 0; }
+    .mobile-staff-label { display: block; margin-bottom: 4px; color: #7c8797; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+    .mobile-staff-value { color: #253047; font-size: 13px; overflow-wrap: anywhere; }
+    .mobile-staff-actions { margin-top: 12px; }
+    .mobile-staff-actions form { margin: 0; }
+    .mobile-staff-actions button { width: 100%; }
+}
+
+.mobile-staff-section { display: none; }
+
+@media(min-width:601px) {
+    .mobile-staff-section,
+    .mobile-staff-detail { display: none !important; }
 }
 </style>
 </head>
@@ -222,16 +406,17 @@ th { background: #f8fafc; }
 <header>
     <strong>AquaSoft Staff Management</strong>
     <nav>
-        <a href="dashboard/admin.php">Dashboard</a>
-        <a href="../">View Website</a>
-        <a href="logout.php" onclick="return confirm('Are you sure you want to logout?');">Logout</a>
+        <a href="../" target="_top">View Website</a>
+        <a href="logout.php" target="_top" onclick="return confirm('Are you sure you want to logout?');">Logout</a>
     </nav>
 </header>
 
 <main>
 
 <section class="panel">
-    <h1>Staff Management</h1>
+    <div class="page-heading">
+        <h1>Staff Management</h1>
+    </div>
     <p>Create and manage Developer, Executive and Affiliate accounts.</p>
 
     <?php if ($message): ?>
@@ -283,7 +468,7 @@ th { background: #f8fafc; }
 <section class="panel">
     <h2>All Staff Accounts</h2>
 
-    <div class="table-wrap">
+    <div class="table-wrap desktop-staff-table">
         <table>
             <thead>
                 <tr>
@@ -330,8 +515,110 @@ th { background: #f8fafc; }
             </tbody>
         </table>
     </div>
+
+    <div class="mobile-staff-section">
+        <div class="mobile-staff-list" aria-label="Staff accounts">
+            <?php foreach ($staff as $member): ?>
+                <?php
+                $initial = strtoupper(substr(trim((string)$member["name"]), 0, 1));
+                $detailId = "mobile-staff-detail-" . (int)$member["id"];
+                ?>
+                <div class="mobile-staff-row" role="button" tabindex="0" data-detail-target="<?= e($detailId) ?>">
+                    <span class="mobile-staff-avatar" aria-hidden="true"><?= e($initial ?: "S") ?></span>
+                    <div class="mobile-staff-main">
+                        <div class="mobile-staff-name"><?= e($member["name"]) ?></div>
+                        <div class="mobile-staff-role"><?= e(ucfirst((string)$member["role"])) ?></div>
+                    </div>
+                    <span class="mobile-staff-status <?= $member["status"] === "active" ? "active" : "inactive" ?>"><?= e(ucfirst((string)$member["status"])) ?></span>
+                    <span class="mobile-staff-arrow" aria-hidden="true">›</span>
+                </div>
+            <?php endforeach; ?>
+            <?php if (!$staff): ?>
+                <div class="mobile-empty">No staff accounts found.</div>
+            <?php endif; ?>
+        </div>
+    </div>
 </section>
 
+<?php foreach ($staff as $member): ?>
+    <?php $initial = strtoupper(substr(trim((string)$member["name"]), 0, 1)); ?>
+    <section class="mobile-staff-detail" id="mobile-staff-detail-<?= (int)$member["id"] ?>" aria-hidden="true">
+        <div class="mobile-staff-detail-header">
+            <button class="mobile-staff-detail-back" type="button" aria-label="Back to staff list">←</button>
+            <h2>Staff Details</h2>
+        </div>
+        <div class="mobile-staff-detail-content">
+            <div class="mobile-staff-detail-card">
+                <div class="mobile-staff-profile">
+                    <span class="mobile-staff-avatar" aria-hidden="true"><?= e($initial ?: "S") ?></span>
+                    <div>
+                        <div class="mobile-staff-profile-name"><?= e($member["name"]) ?></div>
+                        <div class="mobile-staff-profile-role"><?= e(ucfirst((string)$member["role"])) ?> · <?= e(ucfirst((string)$member["status"])) ?></div>
+                    </div>
+                </div>
+                <div class="mobile-staff-fields">
+                    <div class="mobile-staff-field"><span class="mobile-staff-label">Staff ID</span><span class="mobile-staff-value">#<?= (int)$member["id"] ?></span></div>
+                    <div class="mobile-staff-field"><span class="mobile-staff-label">Name</span><span class="mobile-staff-value"><?= e($member["name"]) ?></span></div>
+                    <div class="mobile-staff-field"><span class="mobile-staff-label">Email</span><span class="mobile-staff-value"><?= e($member["email"]) ?></span></div>
+                    <div class="mobile-staff-field"><span class="mobile-staff-label">Role</span><span class="mobile-staff-value"><?= e(ucfirst((string)$member["role"])) ?></span></div>
+                    <div class="mobile-staff-field"><span class="mobile-staff-label">Status</span><span class="mobile-staff-value"><?= e(ucfirst((string)$member["status"])) ?></span></div>
+                    <div class="mobile-staff-field"><span class="mobile-staff-label">Created</span><span class="mobile-staff-value"><?= e($member["created_at"]) ?: "—" ?></span></div>
+                </div>
+            </div>
+            <?php if ($member["role"] !== "admin"): ?>
+                <div class="mobile-staff-actions">
+                    <form method="POST">
+                        <input type="hidden" name="csrf_token" value="<?= e($csrf) ?>">
+                        <input type="hidden" name="action" value="toggle">
+                        <input type="hidden" name="staff_id" value="<?= e($member["id"]) ?>">
+                        <button type="submit"><?= $member["status"] === "active" ? "Deactivate" : "Activate" ?></button>
+                    </form>
+                </div>
+            <?php endif; ?>
+        </div>
+    </section>
+<?php endforeach; ?>
+
+<script>
+(function () {
+    if (!window.matchMedia || !window.matchMedia("(max-width: 600px)").matches) return;
+
+    function openDetail(detailId) {
+        var detail = document.getElementById(detailId);
+        if (!detail) return;
+        detail.classList.add("open");
+        detail.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+    }
+
+    function closeDetail(detail) {
+        detail.classList.remove("open");
+        detail.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+    }
+
+    document.querySelectorAll(".mobile-staff-row").forEach(function (row) {
+        function activate() { openDetail(row.dataset.detailTarget); }
+        row.addEventListener("click", activate);
+        row.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                activate();
+            }
+        });
+    });
+
+    document.querySelectorAll(".mobile-staff-detail-back").forEach(function (button) {
+        button.addEventListener("click", function () { closeDetail(button.closest(".mobile-staff-detail")); });
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key !== "Escape") return;
+        var detail = document.querySelector(".mobile-staff-detail.open");
+        if (detail) closeDetail(detail);
+    });
+}());
+</script>
 </main>
 </body>
 </html>

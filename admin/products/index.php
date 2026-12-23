@@ -97,14 +97,20 @@ h1 {
     margin: 0 0 8px;
 }
 
-.muted {
-    color: #687386;
+.page-heading {
+    display: flex;
+    align-items: center;
+    gap: 9px;
 }
 
-.top-link {
-    text-decoration: none;
-    color: #087b55;
-    font-weight: bold;
+.page-heading h1 {
+    margin: 0;
+}
+
+
+
+.muted {
+    color: #687386;
 }
 
 .add-button {
@@ -223,18 +229,194 @@ th {
 .count {
     margin-bottom: 15px;
 }
+.mobile-section-heading { display: none; }
 
 @media(max-width: 600px) {
     body {
-        padding: 14px;
-    }
-
-    .panel {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
         padding: 12px;
     }
 
-    .header-actions {
+    .container {
         width: 100%;
+        max-width: 100%;
+    }
+
+    .header {
+        align-items: flex-start;
+        margin-bottom: 16px;
+    }
+
+    .header h1 {
+        margin: 0;
+        color: #1d2b3c;
+        font-size: 22px;
+        line-height: 1.2;
+        letter-spacing: -.3px;
+    }
+    .header .muted { margin-top: 6px; font-size: 12px; line-height: 1.45; }
+
+    .header-actions {
+        display: flex;
+        width: 100%;
+        gap: 8px;
+    }
+
+    .add-button {
+        display: flex;
+        min-height: 42px;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 10px;
+        text-align: center;
+    }
+
+    .panel {
+        overflow: visible;
+        padding: 16px;
+        width: 100%;
+        border: 1px solid #e7ebf0;
+        border-radius: 14px;
+        box-shadow: 0 3px 12px #2034480d;
+    }
+
+    .count {
+        margin: 2px 2px 12px;
+        font-size: 13px;
+    }
+    .mobile-section-heading {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 13px;
+        color: #253047;
+        font-size: 16px;
+    }
+    .mobile-section-heading::before {
+        content: "▦";
+        display: grid;
+        width: 25px;
+        height: 25px;
+        place-items: center;
+        border-radius: 7px;
+        background: #eaf7f5;
+        color: #087b65;
+    }
+
+    table,
+    tbody,
+    tr,
+    td {
+        width: 100%;
+        min-width: 0;
+    }
+
+    table {
+        display: block;
+        border-collapse: separate;
+    }
+
+    thead {
+        display: none;
+    }
+
+    tbody {
+        display: grid;
+        gap: 10px;
+    }
+
+    tbody tr {
+        position: relative;
+        display: grid;
+        grid-template-columns: 72px minmax(0, 1fr) auto 18px;
+        align-items: center;
+        column-gap: 9px;
+        min-height: 72px;
+        padding: 8px 8px 8px 10px;
+        border: 1px solid #edf0f4;
+        border-radius: 11px;
+        background: #fff;
+        box-shadow: 0 2px 8px #2530470a;
+    }
+
+    tbody td {
+        display: block;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        overflow-wrap: anywhere;
+    }
+
+    tbody td:nth-child(1) {
+        grid-column: 1;
+        grid-row: 1;
+        padding: 0;
+    }
+
+    tbody td:nth-child(2) {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: center;
+        padding: 0;
+    }
+
+    tbody td:nth-child(3) {
+        grid-column: 3;
+        grid-row: 1;
+        max-width: 82px;
+        padding: 5px 7px;
+        border-radius: 999px;
+        background: #eaf3ff;
+        color: #355f91;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1.15;
+        text-align: center;
+        white-space: normal;
+    }
+
+    tbody td:nth-child(n + 4) {
+        display: none;
+    }
+
+    tbody tr::after {
+        content: "›";
+        grid-column: 4;
+        grid-row: 1;
+        color: #96a0ae;
+        font-size: 24px;
+        line-height: 1;
+        text-align: right;
+    }
+
+    tbody td:nth-child(2) strong {
+        display: block;
+        font-size: 13px;
+        line-height: 1.3;
+    }
+
+    tbody td:nth-child(2) small {
+        display: block;
+        margin-top: 4px;
+        color: #687386;
+        font-size: 11px;
+        overflow-wrap: anywhere;
+    }
+
+    .product-image {
+        width: 58px;
+        height: 58px;
+    }
+
+    tbody tr td[colspan] {
+        grid-column: 1 / -1;
+        display: block;
+    }
+
+    tbody tr td[colspan]::before {
+        content: none;
     }
 }
 </style>
@@ -247,7 +429,9 @@ th {
     <div class="header">
 
         <div>
-            <h1>Products Management</h1>
+            <div class="page-heading">
+                <h1>Products Management</h1>
+            </div>
             <div class="muted">Manage AquaSoft products</div>
         </div>
 
@@ -255,10 +439,6 @@ th {
 
             <a class="add-button" href="product-form.php">
                 + Add New Product
-            </a>
-
-            <a class="top-link" href="../dashboard/admin.php">
-                ← Back to Dashboard
             </a>
 
         </div>
@@ -292,6 +472,7 @@ th {
     <?php else: ?>
 
         <div class="panel">
+            <h2 class="mobile-section-heading">Products</h2>
 
             <div class="count">
                 <strong>Total Products: <?= count($products) ?></strong>
@@ -328,7 +509,10 @@ th {
                         $isActive = $product["status"] === "active";
                         ?>
 
-                        <tr>
+                        <tr
+                            class="mobile-product-row"
+                            data-edit-url="edit.php?id=<?= (int)$product["id"] ?>"
+                        >
 
                             <td>
                                 <?php if (!empty($product["image"])): ?>
@@ -445,5 +629,29 @@ th {
 
 </div>
 
+<script>
+(function () {
+    if (!window.matchMedia || !window.matchMedia("(max-width: 600px)").matches) {
+        return;
+    }
+
+    document.querySelectorAll(".mobile-product-row").forEach(function (row) {
+        row.setAttribute("role", "link");
+        row.setAttribute("tabindex", "0");
+
+        function openProduct() {
+            window.location.href = row.dataset.editUrl;
+        }
+
+        row.addEventListener("click", openProduct);
+        row.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                openProduct();
+            }
+        });
+    });
+}());
+</script>
 </body>
 </html>

@@ -154,14 +154,18 @@ h1 {
     margin: 0 0 8px;
 }
 
-.muted {
-    color: #687386;
+.page-heading {
+    display: flex;
+    align-items: center;
+    gap: 9px;
 }
 
-.top-link {
-    color: #087b55;
-    text-decoration: none;
-    font-weight: bold;
+.page-heading h1 {
+    margin: 0;
+}
+
+.muted {
+    color: #687386;
 }
 
 .summary {
@@ -293,21 +297,54 @@ th {
     padding: 14px;
     border-radius: 8px;
 }
+.mobile-section-heading { display: none; }
 
 @media(max-width: 600px) {
-    body {
-        padding: 14px;
-    }
-
+    body { width: 100%; max-width: 100%; overflow-x: hidden; padding: 12px; background: #f1f5f9; }
+    .container { width: 100%; max-width: 100%; }
+    .header { margin-bottom: 14px; }
+    .header h1 { margin: 0; color: #1d2b3c; font-size: 22px; line-height: 1.2; letter-spacing: -.3px; }
+    .header .muted { margin-top: 6px; font-size: 12px; line-height: 1.45; }
+    .summary,
     .panel {
-        padding: 12px;
+        width: 100%;
+        padding: 16px;
+        border: 1px solid #e7ebf0;
+        border-radius: 14px;
+        box-shadow: 0 3px 12px #2034480d;
+    }
+    .summary { margin-bottom: 14px; }
+    .summary strong { font-size: 22px; }
+    .mobile-section-heading {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 13px;
+        color: #253047;
+        font-size: 16px;
+    }
+    .mobile-section-heading::before {
+        content: "▦";
+        display: grid;
+        width: 25px;
+        height: 25px;
+        place-items: center;
+        border-radius: 7px;
+        background: #eaf7f5;
+        color: #087b65;
     }
 
     .filters input,
     .filters select {
         width: 100%;
         min-width: 0;
+        min-height: 43px;
+        border: 1px solid #d7dee8;
+        border-radius: 9px;
+        background: #fff;
     }
+    .filters input:focus, .filters select:focus { border-color: #087b65; outline: 0; box-shadow: 0 0 0 3px #087b651a; }
+    .filters button { min-height: 40px; border-radius: 9px; background: #087b65; }
 }
 </style>
 </head>
@@ -318,13 +355,11 @@ th {
 
     <div class="header">
         <div>
-            <h1>Orders Management</h1>
+            <div class="page-heading">
+                <h1>Orders Management</h1>
+            </div>
             <div class="muted">View and manage customer orders</div>
         </div>
-
-        <a class="top-link" href="../dashboard/admin.php">
-            ← Back to Dashboard
-        </a>
     </div>
 
     <div class="summary">
@@ -333,6 +368,7 @@ th {
     </div>
 
     <div class="panel">
+        <h2 class="mobile-section-heading">Orders</h2>
 
         <?php if ($error !== null): ?>
 

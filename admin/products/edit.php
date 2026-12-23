@@ -97,14 +97,42 @@ h1 {
     margin: 0 0 7px;
 }
 
-.muted {
-    color: #687386;
+.edit-heading {
+    display: flex;
+    align-items: center;
+    gap: 9px;
 }
 
-.back-link {
-    color: #087b55;
-    font-weight: bold;
+.edit-heading h1 {
+    margin: 0;
+}
+
+.products-icon-button {
+    display: inline-grid;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    place-items: center;
+    border: 1px solid #d7dee8;
+    border-radius: 8px;
+    background: #fff;
+    color: #087b65;
     text-decoration: none;
+    transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+
+.products-icon-button:hover {
+    border-color: #087b65;
+    background: #edf8f5;
+}
+
+.products-icon-button svg {
+    width: 18px;
+    height: 18px;
+}
+
+.muted {
+    color: #687386;
 }
 
 .panel {
@@ -207,15 +235,19 @@ textarea {
 
     <div class="header">
         <div>
-            <h1>Edit Product</h1>
+            <div class="edit-heading">
+                <a class="products-icon-button" href="index.php" aria-label="Products Management" title="Products Management">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m15 18-6-6 6-6"/>
+                    </svg>
+                </a>
+                <h1>Edit Product</h1>
+            </div>
             <div class="muted">
                 Update existing AquaSoft product details
             </div>
         </div>
 
-        <a class="back-link" href="index.php">
-            ← Back to Products
-        </a>
     </div>
 
     <div class="panel">
