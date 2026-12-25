@@ -1,4 +1,155 @@
 (function () {
+  const CMS_SETTINGS_TIMEOUT_MS = 3000;
+  const cmsSettingsState = {
+    status: "loading",
+    settings: {},
+  };
+
+  function getCmsSettingsUrl() {
+    const script = document.currentScript
+      || Array.from(document.scripts).find((item) => /(?:^|\/)shared-header\.js(?:[?#]|$)/.test(item.src));
+
+    if (!script || !script.src) return null;
+
+    try {
+      return new URL("api/cms/settings.php", script.src).href;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  async function fetchPublicCmsSettings() {
+    const url = getCmsSettingsUrl();
+    if (!url) {
+      cmsSettingsState.status = "fallback";
+      return {};
+    }
+
+    const controller = typeof AbortController === "function" ? new AbortController() : null;
+    let timeoutId = null;
+
+    try {
+      let requestPromise;
+      let response;
+
+      if (controller) {
+        requestPromise = fetch(url, {
+          headers: { Accept: "application/json" },
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        requestPromise.catch(() => {});
+        timeoutId = window.setTimeout(() => controller.abort(), CMS_SETTINGS_TIMEOUT_MS);
+        response = await requestPromise;
+      } else if (typeof XMLHttpRequest === "function") {
+        let xhr;
+        requestPromise = new Promise((resolve, reject) => {
+          xhr = new XMLHttpRequest();
+          xhr.open("GET", url, true);
+          xhr.setRequestHeader("Accept", "application/json");
+          xhr.onload = () => {
+            resolve({
+              ok: xhr.status >= 200 && xhr.status < 300,
+              json: async () => JSON.parse(xhr.responseText),
+            });
+          };
+          xhr.onerror = () => reject(new Error("CMS settings request failed."));
+          xhr.onabort = () => reject(new Error("CMS settings request aborted."));
+          xhr.send();
+        });
+        requestPromise.catch(() => {});
+
+        const timeoutPromise = new Promise((resolve, reject) => {
+          timeoutId = window.setTimeout(() => {
+            if (xhr && xhr.readyState !== XMLHttpRequest.DONE) {
+              xhr.abort();
+            }
+            reject(new Error("CMS settings request timed out."));
+          }, CMS_SETTINGS_TIMEOUT_MS);
+        });
+        response = await Promise.race([requestPromise, timeoutPromise]);
+      } else {
+        requestPromise = fetch(url, {
+          headers: { Accept: "application/json" },
+          cache: "no-store",
+        });
+        requestPromise.catch(() => {});
+
+        const timeoutPromise = new Promise((resolve, reject) => {
+          timeoutId = window.setTimeout(
+            () => reject(new Error("CMS settings request timed out.")),
+            CMS_SETTINGS_TIMEOUT_MS
+          );
+        });
+        response = await Promise.race([requestPromise, timeoutPromise]);
+      }
+
+      if (!response.ok) {
+        cmsSettingsState.status = "fallback";
+        return {};
+      }
+
+      const payload = await response.json();
+      if (
+        !payload
+        || payload.success !== true
+        || !Object.prototype.hasOwnProperty.call(payload, "settings")
+      ) {
+        cmsSettingsState.status = "fallback";
+        return {};
+      }
+
+      const rawSettings = payload.settings;
+      if (
+        rawSettings === null
+        || typeof rawSettings !== "object"
+        || (Array.isArray(rawSettings) && rawSettings.length !== 0)
+      ) {
+        cmsSettingsState.status = "fallback";
+        return {};
+      }
+
+      const settings = {};
+      if (Array.isArray(rawSettings)) {
+        cmsSettingsState.status = "loaded";
+        cmsSettingsState.settings = settings;
+        return settings;
+      }
+
+      Object.entries(rawSettings).forEach(([key, value]) => {
+        if (typeof key === "string" && typeof value === "string" && value.trim() !== "") {
+          settings[key] = value;
+        }
+      });
+
+      cmsSettingsState.status = "loaded";
+      cmsSettingsState.settings = settings;
+      return settings;
+    } catch (error) {
+      cmsSettingsState.status = "fallback";
+      return {};
+    } finally {
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+    }
+  }
+
+  const cmsSettingsReady = fetchPublicCmsSettings();
+  window.AquaSoftPublicCMS = {
+    get ready() {
+      return cmsSettingsReady;
+    },
+    state: cmsSettingsState,
+  };
+  if (typeof window.CustomEvent === "function") {
+    window.dispatchEvent(new window.CustomEvent("aquasoft-public-cms-ready"));
+  } else if (typeof window.Event === "function") {
+    window.dispatchEvent(new window.Event("aquasoft-public-cms-ready"));
+  } else if (document.createEvent) {
+    const readyEvent = document.createEvent("Event");
+    readyEvent.initEvent("aquasoft-public-cms-ready", false, false);
+    window.dispatchEvent(readyEvent);
+  }
+
   function getAccountModal() {
     let modal = document.getElementById("account-modal");
     if (modal) return modal;

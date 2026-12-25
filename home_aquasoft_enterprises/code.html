@@ -761,6 +761,304 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link rel="stylesheet" href="../shared-navigation.css">
   <link rel="stylesheet" href="home-promotion.css">
   <script src="../shared-header.js?v=20261217" defer></script>
+  <script defer>
+    (function () {
+      const PUBLIC_CMS_KEYS = {
+        siteName: "general.site_name",
+        siteTagline: "general.site_tagline",
+        brandNameShort: "branding.brand_name_short",
+        logoUrl: "branding.logo_url",
+        logoAltText: "branding.logo_alt_text",
+        copyright: "footer.copyright_text",
+        generalCopyright: "general.copyright_text",
+        phoneDisplay: "contact.support_phone_display",
+        email: "contact.support_email",
+        whatsappNumber: "contact.whatsapp_number",
+        whatsappMessage: "contact.whatsapp_default_message",
+        footerDescription: "footer.description",
+        supportHeading: "footer.support_heading",
+        facebook: "social.facebook_url",
+        instagram: "social.instagram_url",
+        youtube: "social.youtube_url"
+      };
+
+      function nonEmpty(settings, key) {
+        const value = settings[key];
+        return typeof value === "string" && value.trim() !== "" ? value.trim() : null;
+      }
+
+      function validLogoUrl(value) {
+        if (/^(\/|\.{1,2}\/)/.test(value)) {
+          return !/[\r\n\0]/.test(value);
+        }
+        if (!/^https?:\/\//i.test(value)) return false;
+        try {
+          const url = new URL(value);
+          return ["http:", "https:"].includes(url.protocol);
+        } catch (error) {
+          return false;
+        }
+      }
+
+      function validWebUrl(value) {
+        if (!/^https?:\/\//i.test(value)) return false;
+        try {
+          const url = new URL(value);
+          return ["http:", "https:"].includes(url.protocol);
+        } catch (error) {
+          return false;
+        }
+      }
+
+      function validEmail(value) {
+        if (
+          value.length > 254
+          || /[\s\x00-\x1F\x7F]/.test(value)
+          || value.indexOf("@") !== value.lastIndexOf("@")
+        ) {
+          return false;
+        }
+
+        const parts = value.split("@");
+        if (parts.length !== 2) return false;
+
+        const local = parts[0];
+        const domain = parts[1];
+        if (
+          !local
+          || local.length > 64
+          || domain.length > 253
+          || local.startsWith(".")
+          || local.endsWith(".")
+          || local.includes("..")
+          || !/^([a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+)$/.test(local)
+        ) {
+          return false;
+        }
+
+        const labels = domain.split(".");
+        return labels.length >= 2
+          && labels.every((label) =>
+            label.length > 0
+            && label.length <= 63
+            && /^[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?$/.test(label)
+          )
+          && /^[a-zA-Z]{2,63}$/.test(labels[labels.length - 1]);
+      }
+
+      function validWhatsappMessage(value) {
+        return typeof value === "string"
+          && value.length <= 500
+          && !/[\u0000-\u001F\u007F-\u009F]/.test(value);
+      }
+
+      function whatsappDigits(value) {
+        const digits = value.replace(/\D/g, "");
+        return /^\d{8,15}$/.test(digits) ? digits : null;
+      }
+
+      function phoneDigits(value) {
+        const digits = value.replace(/\D/g, "");
+        return /^\d{6,15}$/.test(digits) ? digits : null;
+      }
+
+      function setLogo(image, logoUrl, altText) {
+        if (!image) return;
+        if (logoUrl && validLogoUrl(logoUrl)) image.src = logoUrl;
+        if (altText) image.alt = altText;
+      }
+
+      function applyWhatsapp(links, numberValue, messageValue) {
+        const number = numberValue ? whatsappDigits(numberValue) : null;
+        const message = validWhatsappMessage(messageValue) ? messageValue : null;
+        if (!number && !message) return;
+
+        links.forEach((link) => {
+          let url;
+          try {
+            url = new URL(link.href, window.location.href);
+          } catch (error) {
+            return;
+          }
+          if (url.hostname !== "wa.me") return;
+
+          if (number) url.pathname = "/" + number;
+          if (message) url.searchParams.set("text", message);
+          link.href = url.href;
+        });
+      }
+
+      async function applyHomepageCmsSettings() {
+        if (!window.AquaSoftPublicCMS) return false;
+        let cmsReady;
+        try {
+          cmsReady = window.AquaSoftPublicCMS.ready;
+          await cmsReady;
+        } catch (error) {
+          return false;
+        }
+
+        if (
+          !window.AquaSoftPublicCMS.state
+          || window.AquaSoftPublicCMS.state.status !== "loaded"
+        ) {
+          return false;
+        }
+        const settings = window.AquaSoftPublicCMS.state.settings || {};
+
+        const siteName = nonEmpty(settings, PUBLIC_CMS_KEYS.siteName);
+        const brandNameShort = nonEmpty(settings, PUBLIC_CMS_KEYS.brandNameShort);
+        if (document.title) {
+          const titleBrand = siteName || brandNameShort;
+          if (titleBrand) {
+            document.title = document.title.replace(/^AquaSoft Enterprises(?=\s|$)/, titleBrand);
+          }
+        }
+
+        const siteTagline = nonEmpty(settings, PUBLIC_CMS_KEYS.siteTagline);
+        const tagline = document.querySelector(".home-footer-legal span:last-child");
+        if (tagline && siteTagline) tagline.textContent = siteTagline;
+
+        const logoUrl = nonEmpty(settings, PUBLIC_CMS_KEYS.logoUrl);
+        const logoAltText = nonEmpty(settings, PUBLIC_CMS_KEYS.logoAltText);
+        setLogo(document.querySelector(".site-header .site-main-header-row img.site-header-logo"), logoUrl, logoAltText);
+        setLogo(document.querySelector(".home-page-footer .home-footer-content > div:first-child img"), logoUrl, logoAltText);
+
+        const footerDescription = nonEmpty(settings, PUBLIC_CMS_KEYS.footerDescription);
+        const description = document.querySelector(".home-page-footer .home-footer-content > div:first-child > p");
+        if (description && footerDescription) description.textContent = footerDescription;
+
+        const phoneDisplay = nonEmpty(settings, PUBLIC_CMS_KEYS.phoneDisplay);
+        const phone = phoneDisplay ? phoneDigits(phoneDisplay) : null;
+        if (phoneDisplay && phone) {
+          document.querySelectorAll(".home-page-footer a[href^=\"tel:\"]").forEach((link) => {
+            link.textContent = phoneDisplay;
+            link.href = "tel:+".concat(phone);
+          });
+          const announcementPhone = document.querySelector(".site-announcement-bar a[href*=\"wa.me\"] span:last-child");
+          if (announcementPhone) announcementPhone.textContent = "WhatsApp Order Support: " + phoneDisplay;
+        }
+
+        const email = nonEmpty(settings, PUBLIC_CMS_KEYS.email);
+        if (email && validEmail(email)) {
+          document.querySelectorAll(".home-page-footer a[href^=\"mailto:\"]").forEach((link) => {
+            link.textContent = email;
+            link.href = "mailto:" + email;
+          });
+        }
+
+        const whatsappNumber = nonEmpty(settings, PUBLIC_CMS_KEYS.whatsappNumber);
+        const whatsappMessage = nonEmpty(settings, PUBLIC_CMS_KEYS.whatsappMessage);
+        applyWhatsapp(
+          document.querySelectorAll(
+            ".site-announcement-bar a[href*=\"wa.me\"], " +
+            ".site-header a[href*=\"wa.me\"], " +
+            ".home-page-footer a[href*=\"wa.me\"]"
+          ),
+          whatsappNumber,
+          whatsappMessage
+        );
+
+        const facebook = nonEmpty(settings, PUBLIC_CMS_KEYS.facebook);
+        const instagram = nonEmpty(settings, PUBLIC_CMS_KEYS.instagram);
+        const youtube = nonEmpty(settings, PUBLIC_CMS_KEYS.youtube);
+        [
+          ["Facebook", facebook],
+          ["Instagram", instagram],
+          ["YouTube", youtube]
+        ].forEach(([label, value]) => {
+          if (!value || !validWebUrl(value)) return;
+          const link = document.querySelector('.home-page-footer a[aria-label="' + label + '"]');
+          if (link) link.href = value;
+        });
+
+        const copyright = nonEmpty(settings, PUBLIC_CMS_KEYS.copyright)
+          || nonEmpty(settings, PUBLIC_CMS_KEYS.generalCopyright);
+        if (copyright) {
+          const legalCopyright = document.querySelector(".home-page-footer .home-footer-legal span:first-child");
+          if (legalCopyright) legalCopyright.textContent = copyright;
+        }
+
+        if (!copyright && brandNameShort) {
+          const legalCopyright = document.querySelector(".home-page-footer .home-footer-legal span:first-child");
+          if (legalCopyright) {
+            legalCopyright.textContent = legalCopyright.textContent.replace(
+              "AquaSoft Enterprises",
+              brandNameShort
+            );
+          }
+        }
+
+        const supportHeading = nonEmpty(settings, PUBLIC_CMS_KEYS.supportHeading);
+        if (supportHeading) {
+          document.querySelectorAll(".home-page-footer h3").forEach((heading) => {
+            if (heading.textContent.trim() === "Customer Support") {
+              heading.textContent = supportHeading;
+            }
+          });
+        }
+
+        return true;
+      }
+
+      let homepageCmsApplicationInProgress = false;
+      let homepageCmsApplicationComplete = false;
+      let homepageCmsRetryCount = 0;
+      const HOMEPAGE_CMS_MAX_RETRIES = 5;
+
+      async function startHomepageCmsApplication() {
+        if (homepageCmsApplicationInProgress || homepageCmsApplicationComplete) return;
+        if (!window.AquaSoftPublicCMS) return;
+
+        homepageCmsApplicationInProgress = true;
+        let initialized = false;
+        try {
+          await window.AquaSoftPublicCMS.ready;
+        } catch (error) {
+          if (window.AquaSoftPublicCMS.state) {
+            window.AquaSoftPublicCMS.state.status = "fallback";
+          }
+        }
+
+        if (
+          window.AquaSoftPublicCMS.state
+          && window.AquaSoftPublicCMS.state.status === "fallback"
+        ) {
+          homepageCmsApplicationInProgress = false;
+          return;
+        }
+
+        try {
+          initialized = await applyHomepageCmsSettings();
+          homepageCmsApplicationComplete = initialized;
+        } catch (error) {
+          homepageCmsApplicationComplete = false;
+        } finally {
+          homepageCmsApplicationInProgress = false;
+        }
+
+        if (
+          !initialized
+          && window.AquaSoftPublicCMS.state
+          && window.AquaSoftPublicCMS.state.status !== "fallback"
+          && homepageCmsRetryCount < HOMEPAGE_CMS_MAX_RETRIES
+        ) {
+          homepageCmsRetryCount += 1;
+          window.setTimeout(() => {
+            startHomepageCmsApplication().catch(() => {});
+          }, 100);
+        }
+      }
+
+      if (window.AquaSoftPublicCMS) {
+        startHomepageCmsApplication().catch(() => {});
+      } else {
+        window.addEventListener("aquasoft-public-cms-ready", () => {
+          startHomepageCmsApplication().catch(() => {});
+        }, { once: true });
+      }
+    })();
+  </script>
   <script src="../shared-wishlist.js?v=20261215"></script>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
